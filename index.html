@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fff5f6; /* Soft Pastel Pink Background */
+            --card-bg: #ffffff;
+            --text-main: #2b2325;
+            --text-sub: #857275;
+            --accent: #ff8fab; /* Pastel Coral/Pink Accent */
+            --accent-light: #ffe5ec; /* Super Soft Pink */
+            --shadow: 0 20px 40px rgba(255, 143, 171, 0.12);
+            --border: 1px solid #ffe5ec;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.2px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Page Container */
+        .page {
+            position: absolute;
+            width: 90%;
+            max-width: 400px;
+            background: var(--card-bg);
+            padding: 45px 35px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: var(--border);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px) scale(0.98);
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* KHUSUS PAGE 6: Diaktifkan scroll-nya jika teks melebihi layar */
+        #page6.active {
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* Aesthetic Pastel Buttons */
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(255, 143, 171, 0.2);
+        }
+
+        .btn:hover {
+            background: #ff7597;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 143, 171, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* --- PAGE SPECIFIC STYLES --- */
+        
+        /* Page 1: Envelope */
+        .envelope-wrapper {
+            margin: 35px auto;
+            cursor: pointer;
+            font-size: 4rem;
+            display: inline-block;
+            transition: transform 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+        }
+        .envelope-wrapper:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Page 2: Interactive Tags */
+        .word-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 30px 0;
+            min-height: 120px;
+        }
+        .word-tag {
+            background: var(--accent-light);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #d9637f;
+            transition: all 0.25s ease;
+            cursor: default;
+            border: 1px solid #ffd1dc;
+        }
+        .word-tag:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Page 3: Love Meter */
+        .meter-container {
+            width: 100%;
+            background: var(--accent-light);
+            height: 14px;
+            border-radius: 50px;
+            margin: 25px 0;
+            overflow: hidden;
+            border: 1px solid #ffd1dc;
+        }
+        .meter-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ffb3c6, var(--accent));
+            border-radius: 50px;
+            transition: width 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #meter-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 25px;
+        }
+
+        /* Page 4: Checklist */
+        .checklist {
+            text-align: left;
+            margin: 25px auto 35px auto;
+            max-width: 290px;
+            background: var(--accent-light);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #ffd1dc;
+            opacity: 0.9;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+        .check-item:last-child {
+            margin-bottom: 0;
+        }
+        .check-box {
+            color: white;
+            font-weight: 700;
+            background: var(--accent);
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.8rem;
+        }
+
+        /* Page 5: Guess the Box */
+        .box-container {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            margin: 30px 0;
+        }
+        .guess-box {
+            width: 75px;
+            height: 75px;
+            background: #ffffff;
+            border: var(--border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 12px rgba(255, 143, 171, 0.05);
+        }
+        .guess-box:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 8px 20px rgba(255, 143, 171, 0.15);
+        }
+        .guess-box.revealed {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            pointer-events: none;
+            box-shadow: none;
+        }
+        #game-hint {
+            font-size: 0.85rem;
+            font-weight: 500;
+            min-height: 20px;
+            color: var(--text-sub);
+            margin-bottom: 25px;
+        }
+
+        /* Page 6: Final Note (Ditambahkan gulir internal agar rapi) */
+        .final-message {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-main);
+            font-weight: 400;
+            margin: 25px 0;
+            text-align: left;
+            border-left: 3px solid var(--accent);
+            padding-left: 20px;
+            max-height: 280px; /* Batas tinggi teks */
+            overflow-y: auto;  /* Mengaktifkan scroll teks */
+            padding-right: 5px;
+        }
+
+        /* Custom Scrollbar tipis biar aesthetic */
+        .final-message::-webkit-scrollbar {
+            width: 4px;
+        }
+        .final-message::-webkit-scrollbar-thumb {
+            background: var(--accent-light);
+            border-radius: 10px;
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page active" id="page1">
+        <div class="envelope-wrapper" onclick="nextPage(2)">✉️</div>
+        <h1>Hey, you.</h1>
+        <p>I crafted this little digital space just for you. There is a hidden message waiting inside. Tap the letter to open it.</p>
+    </div>
+
+    <div class="page" id="page2">
+        <h1>Whenever you cross my mind</h1>
+        <p>A sudden wave of positive thoughts instantly lights up my day. Try tapping or hovering over these tags!</p>
+        
+        <div class="word-cloud">
+            <span class="word-tag">Warmth</span>
+            <span class="word-tag">Your Smile</span>
+            <span class="word-tag">Comfort</span>
+            <span class="word-tag">Pure Joy</span>
+            <span class="word-tag">Good Energy</span>
+            <span class="word-tag">Safe Space</span>
+            <span class="word-tag">Same Wave</span>
+        </div>
+
+        <button class="btn" onclick="nextPage(3)">Continue</button>
+    </div>
+
+    <div class="page" id="page3">
+        <h1>Charge the Vibe</h1>
+        <p>Repeatedly tap the button below to fully fill up the energy meter to 100% and unlock the next page!</p>
+        
+        <div class="meter-container">
+            <div class="meter-bar" id="love-bar"></div>
+        </div>
+        <p id="meter-text">0% Charged</p>
+
+        <button class="btn" id="charge-btn" onclick="chargeMeter()">⚡ Charge Up</button>
+        <button class="btn" id="meter-next-btn" onclick="nextPage(4)" style="display: none;">Keep Going</button>
+    </div>
+
+    <div class="page" id="page4">
+        <h1>Little things I noticed</h1>
+        <p>Just a quick list of random details that made me realize how genuinely incredible you are.</p>
+        
+        <div class="checklist">
+            <div class="check-item"><span class="check-box">✓</span> Your unmatched energy</div>
+            <div class="check-item"><span class="check-box">✓</span> How you handle tough days</div>
+            <div class="check-item"><span class="check-box">✓</span> Simply being who you are</div>
+        </div>
+
+        <button class="btn" onclick="nextPage(5)">Almost There</button>
+    </div>
+
+    <div class="page" id="page5">
+        <h1>Find the Hidden Heart</h1>
+        <p>I tucked away my true thoughts inside one of these boxes. Take a guess to finally reveal it!</p>
+        
+        <div class="box-container">
+            <div class="guess-box" onclick="checkBox(this, 1)">📦</div>
+            <div class="guess-box" onclick="checkBox(this, 2)">📦</div>
+            <div class="guess-box" onclick="checkBox(this, 3)">📦</div>
+        </div>
+        <p id="game-hint">Pick your lucky box!</p>
+
+        <button class="btn" id="game-next-btn" onclick="nextPage(6)" style="display: none;">Read the Note</button>
+    </div>
+
+    <div class="page" id="page6">
+        <h1>To the one who reads this,</h1>
+        
+        <div class="final-message">
+            To be completely honest, I didn’t plan for any of this. But somewhere between our random conversations and the quiet moments in between, you quietly became the warmest part of my everyday life. 
+            <br><br>
+            It’s not just about how you make me laugh, but how effortlessly you bring a sense of calm whenever things get loud. You have this rare, beautiful gift of making the world feel a little softer, a little brighter, and significantly lighter just by being in it.
+            <br><br>
+            I don’t need any grand answers, nor am I asking for anything to change. I just wanted to leave a quiet reminder here—in your own little corner of the screen—that you are incredibly deeply appreciated, exactly as you are.
+        </div>
+        
+        <p style="font-weight: 600; color: var(--accent); padding-bottom: 10px;">Thank you for simply being you.</p>
+    </div>
+
+    <script>
+        let currentPage = 1;
+
+        function nextPage(pageNumber) {
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+            currentPage = pageNumber;
+            document.getElementById(`page${currentPage}`).classList.add('active');
+        }
+
+        // Page 3: Love Meter Logic
+        let progress = 0;
+        function chargeMeter() {
+            if (progress < 100) {
+                progress += 20; 
+                document.getElementById('love-bar').style.width = progress + '%';
+                document.getElementById('meter-text').innerText = progress + '% Charged';
+                
+                if (progress >= 100) {
+                    document.getElementById('meter-text').innerText = "100% Fully Charged! ✨";
+                    document.getElementById('charge-btn').style.display = 'none';
+                    document.getElementById('meter-next-btn').style.display = 'inline-block';
+                }
+            }
+        }
+
+        // Page 5: Box Game Logic
+        const winningBox = Math.floor(Math.random() * 3) + 1; 
+        let gameOver = false;
+
+        function checkBox(element, boxNumber) {
+            if (gameOver) return;
+
+            element.classList.add('revealed');
+            if (boxNumber === winningBox) {
+                element.innerText = "💖";
+                document.getElementById('game-hint').innerText = "You found it! Tap below to see the note.";
+                document.getElementById('game-next-btn').style.display = 'inline-block';
+                gameOver = true;
+            } else {
+                element.innerText = "💨";
+                document.getElementById('game-hint').innerText = "Empty! Try another box.";
+            }
+        }
+    </script>
+</body>
+</html>
